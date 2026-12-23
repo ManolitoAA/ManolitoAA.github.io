@@ -131,7 +131,7 @@
 
 @media screen and (prefers-reduced-motion: no-preference) and (max-width: 639px) {
   /* en el móvil el hero no se queda fijo: la barra de acción depende de ver salir su botón */
-  .pf-stack main > section.hero { position: relative; transform: none; }
+  .pf-stack main > section.hero { position: relative; top: auto; transform: none; } /* sin top: --stick negativo la subiría bajo el menú */
   .pf-stack main > section.hero::after { display: none; }
 }
 
