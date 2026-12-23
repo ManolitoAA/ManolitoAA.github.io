@@ -171,3 +171,24 @@
   .nav.is-open .pf-lang { justify-content: center; }
 }
 @media (max-width: 639px) { .nav:not(.is-open) .nav__actions > .btn { display: none; } }
+
+/* ---------- Móvil: listas a todo el ancho y mosaico de iconos sin celda vacía ---------- */
+@media (max-width: 639px) {
+  .rows > li > p { grid-column: 1 / -1; }
+  /* con fechas: nombre, fecha y texto uno debajo de otro */
+  :is(#experiencia, #formacion) .rows > li { grid-template-columns: minmax(0, 1fr); }
+  :is(#experiencia, #formacion) .rows__value { grid-column: 1; grid-row: 2; max-width: none; text-align: left; font-size: var(--t-small); color: var(--muted); }
+  #stack .rows > li { column-gap: var(--s-3); }
+  #stack .rows:not(.pf-idiomas .rows) .rows__value { max-width: none; white-space: nowrap; }
+  #stack .ic-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #stack .ic-grid--cols-3 .ic-cell { padding: 14px 10px; }
+  #stack .ic-tile { --tile: 44px; }
+  #stack .ic-cell__name { font-size: 14px; }
+  #stack .ic-cell__meta { font-size: 12px; }
+}
+/* pantallas muy estrechas: que el botón del menú no se salga */
+@media (max-width: 359px) {
+  .nav .nav__logo { font-size: 15px; }
+  .pf-lang a { min-width: 34px; }
+  #stack .ic-cell__name { font-size: 13px; }
+}
