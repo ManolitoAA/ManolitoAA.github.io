@@ -184,7 +184,6 @@
   #stack .ic-grid--cols-3 .ic-cell { padding: 14px 10px; }
   #stack .ic-tile { --tile: 44px; }
   #stack .ic-cell__name { font-size: 14px; }
-  #stack .ic-cell__meta { font-size: 12px; }
 }
 /* pantallas muy estrechas: que el botón del menú no se salga */
 @media (max-width: 359px) {
