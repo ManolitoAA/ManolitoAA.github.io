@@ -178,8 +178,6 @@
   /* con fechas: nombre, fecha y texto uno debajo de otro */
   :is(#experiencia, #formacion) .rows > li { grid-template-columns: minmax(0, 1fr); }
   :is(#experiencia, #formacion) .rows__value { grid-column: 1; grid-row: 2; max-width: none; text-align: left; font-size: var(--t-small); color: var(--muted); }
-  #stack .rows > li { column-gap: var(--s-3); }
-  #stack .rows:not(.pf-idiomas .rows) .rows__value { max-width: none; white-space: nowrap; }
   #stack .ic-grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #stack .ic-grid--cols-3 .ic-cell { padding: 14px 10px; }
   #stack .ic-tile { --tile: 44px; }
