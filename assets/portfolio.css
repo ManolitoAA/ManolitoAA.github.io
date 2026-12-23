@@ -1,0 +1,173 @@
+/* Capa de animación del portfolio, encima del kit de design-taste-frontend (no edita el kit).
+   Todo lo que oculta o mueve está dentro de "screen + sin reducir movimiento": sin JavaScript,
+   al imprimir o con "reducir movimiento" la página se ve completa y quieta.
+   portfolio.js pone las clases: pf-stack en <html>, reveal / is-in en los bloques. */
+
+:root {
+  --pf-ease: cubic-bezier(.16, 1, .3, 1);
+  --pf-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ---------- Barra de progreso de lectura ---------- */
+.pf-progress {
+  position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 20; pointer-events: none;
+  transform-origin: 0 50%; transform: scaleX(var(--pf-p, 0));
+  background: linear-gradient(90deg, #2a5591, #f15a3a);
+}
+
+/* ---------- Retrato del hero: recorte sobre un panel azul; la cabeza sale del panel ---------- */
+.hero__media.portrait { overflow: visible; background: none; border-radius: 0; }
+.portrait__bg {
+  position: absolute; inset: 20% 0 0 0; border-radius: var(--r-lg); overflow: hidden;
+  background: linear-gradient(165deg, #3566ad 0%, #2a5591 45%, #172f55 100%);
+}
+.portrait__bg i { position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; }
+.portrait__bg i:nth-child(1) { left: -20%; bottom: -15%; background: radial-gradient(circle, rgb(241 90 58 / .55), transparent 65%); }
+.portrait__bg i:nth-child(2) { right: -25%; top: -30%; background: radial-gradient(circle, rgb(140 185 255 / .55), transparent 65%); }
+.portrait__bg i:nth-child(3) { left: 25%; top: 30%; width: 45%; background: radial-gradient(circle, rgb(255 255 255 / .16), transparent 62%); }
+.hero__media.portrait > picture { position: absolute; inset: 0; z-index: 1; clip-path: inset(-10% 0 0 0 round 0 0 var(--r-lg) var(--r-lg)); }
+.hero__media.portrait > picture > img { object-fit: contain; object-position: 50% 100%; }
+.hero__media.portrait .ly-float { z-index: 2; }
+
+/* ---------- Detalles a mano (sin animación) ---------- */
+.pf-dots { position: absolute; left: 0; top: 4px; display: inline-flex; gap: 4px; opacity: 0; pointer-events: none; }
+.pf-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.ui-msg__col { position: relative; }
+.close__word { font-size: clamp(44px, 10.6vw, 152px); line-height: 1.02; overflow: visible; }
+@media (max-width: 639px) { .close__word { display: none; } }
+
+/* ---------- Marquee de tecnologías (quieto: lista que hace scroll lateral) ---------- */
+.pf-marquee {
+  display: flex; margin-top: var(--s-8, 64px); overflow-x: auto; scrollbar-width: none;
+  border-block: 1px solid rgb(255 255 255 / .12);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.pf-marquee__list { display: flex; flex: none; gap: 48px; margin: 0; padding: 22px 24px; list-style: none; }
+.pf-marquee__list li { display: flex; align-items: center; gap: 12px; white-space: nowrap; font-size: 18px; color: var(--muted); transition: color .3s; }
+.pf-marquee__list li:hover { color: var(--ink); }
+.pf-marquee__list img { width: 22px; height: 22px; object-fit: contain; }
+
+/* ---------- Texto rotativo del cierre (quieto: solo la primera palabra) ---------- */
+.pf-rotate__words { display: inline-grid; justify-items: start; vertical-align: bottom; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; color: var(--muted); }
+.pf-rotate__words > span { grid-area: 1 / 1; }
+.pf-rotate__words > span:not(:first-child) { visibility: hidden; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.pf-stack { scroll-behavior: smooth; }
+
+  /* ---------- Retrato: entrada, deriva de las manchas y parallax con el ratón ---------- */
+  .portrait__bg { animation: pf-wipe 1.2s var(--pf-ease) .1s both; }
+  .portrait__bg i { animation: pf-drift 14s ease-in-out infinite alternate; transform: translate3d(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -16px), 0); }
+  .portrait__bg i:nth-child(2) { animation-duration: 18s; animation-delay: -6s; }
+  .portrait__bg i:nth-child(3) { animation-duration: 11s; animation-delay: -3s; }
+  .hero__media.portrait > picture { animation: pf-rise 1.3s var(--pf-ease) .35s both; transform: translate3d(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * 8px), 0); transition: transform .6s var(--pf-ease); }
+  .hero__media.portrait .ly-float { animation: pf-pop .8s var(--pf-spring) 1.1s both; transform: translate3d(calc(var(--mx, 0) * 26px), calc(var(--my, 0) * 18px), 0); transition: transform .6s var(--pf-ease); }
+  .hero__media.portrait .ly-live::before { animation: ly-pulse 2.4s ease-out infinite; }
+
+  /* ---------- Secciones apiladas: cada una se desliza sobre la anterior, que se encoge y oscurece ---------- */
+  .pf-stack main > section { position: sticky; top: var(--stick, 0px); background: var(--bg); transform-origin: 50% 0; transform: scale(calc(1 - var(--cover, 0) * .06)); }
+  .pf-stack main > section:not(.hero), .pf-stack footer.closing { border-radius: 32px 32px 0 0; box-shadow: 0 -20px 50px -24px rgb(11 15 22 / .35); }
+  .pf-stack main > section::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; background: #0b0f16; opacity: calc(var(--cover, 0) * .5); }
+  .pf-stack footer.closing { position: relative; z-index: 1; }
+
+  /* ---------- Bloques que entran al hacer scroll ---------- */
+  .reveal { --d: calc(var(--i, 0) * 90ms); transition: opacity 1s var(--pf-ease) var(--d), transform 1.1s var(--pf-ease) var(--d), filter 1s var(--pf-ease) var(--d), clip-path 1.3s var(--pf-ease) var(--d); }
+  .reveal:not(.is-in) { opacity: 0; transform: translate3d(0, 56px, 0); filter: blur(10px); }
+  .reveal--left:not(.is-in) { transform: translate3d(-48px, 0, 0); }
+  .reveal--pop { transition-timing-function: ease, var(--pf-spring), ease, ease; }
+  .reveal--pop:not(.is-in) { transform: translate3d(0, 28px, 0) scale(.6); filter: none; }
+
+  /* fotos: se descubren de abajo arriba mientras la imagen se aleja; luego parallax al hacer scroll */
+  .pf-parallax > img { scale: 1.14; translate: 0 var(--py, 0px); transition: scale .8s var(--pf-ease); }
+  .reveal--photo { clip-path: inset(0 round var(--r-lg)); }
+  .reveal--photo:not(.is-in) { opacity: 1; filter: none; transform: none; clip-path: inset(100% 0 0 0 round var(--r-lg)); }
+  .reveal--photo > img { transition: scale 1.8s var(--pf-ease) var(--d); }
+  .reveal--photo:not(.is-in) > img { scale: 1.45; }
+
+  /* títulos: cada palabra (o letra) sube desde su propia máscara */
+  .pf-split .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .12em 0 .16em; margin: -.12em 0 -.16em; }
+  .pf-split .w > span { display: inline-block; transition: transform 1.1s var(--pf-ease) calc(var(--d, 0ms) + var(--wi, 0) * 45ms); }
+  .pf-split:not(.is-in) .w > span { transform: translate3d(0, 115%, 0) rotate(6deg); }
+  .pf-split--chars .w > span { transition-delay: calc(var(--d, 0ms) + var(--wi, 0) * 28ms); }
+
+  /* chat de Joselito: pregunta, "escribiendo…", respuesta, fuentes y la réplica, por turnos */
+  .reveal--chat:not(.is-in) { transform: translate3d(0, 48px, 0) scale(.94); filter: none; }
+  .reveal--chat .ui-msg, .reveal--chat .ui-chat__src, .reveal--chat .ui-chat__answer { transition: opacity .45s ease, transform .7s var(--pf-spring); }
+  .reveal--chat:not(.is-in) :is(.ui-msg, .ui-chat__src) { opacity: 0; transform: translate3d(0, 16px, 0) scale(.9); }
+  .reveal--chat:not(.is-in) .ui-chat__answer { opacity: 0; }
+  .reveal--chat .ui-msg--me[data-chat-q] { transition-delay: .5s; }
+  .reveal--chat .ui-msg--bot { transition-delay: 1.1s; }
+  .reveal--chat .ui-chat__answer { transition-delay: 2s; }
+  .reveal--chat .ui-chat__src:nth-child(1) { transition-delay: 2.3s; }
+  .reveal--chat .ui-chat__src:nth-child(2) { transition-delay: 2.45s; }
+  .reveal--chat .ui-msg--me:not([data-chat-q]) { transition-delay: 3s; }
+  .reveal--chat.is-in .pf-dots { animation: pf-typing .9s 1.1s both; }
+  .reveal--chat.is-in .pf-dots i { animation: pf-bounce .5s ease-in-out infinite alternate; }
+  .pf-dots i:nth-child(2) { animation-delay: .15s !important; }
+  .pf-dots i:nth-child(3) { animation-delay: .3s !important; }
+
+  /* ---------- Marquee: bucle infinito, se para con el ratón ---------- */
+  .pf-stack .pf-marquee { overflow: hidden; }
+  .pf-stack .pf-marquee__list { animation: pf-marquee 40s linear infinite; }
+  .pf-marquee:hover .pf-marquee__list { animation-play-state: paused; }
+
+  /* ---------- Texto rotativo: IA, datos y cloud se relevan de abajo arriba ---------- */
+  .pf-stack .pf-rotate__words > span { visibility: visible; animation: pf-rotate 7.5s var(--pf-ease) infinite both; }
+  .pf-stack .pf-rotate__words > span:nth-child(2) { animation-delay: 2.5s; }
+  .pf-stack .pf-rotate__words > span:nth-child(3) { animation-delay: 5s; }
+
+  /* ---------- Hover: más respuesta al pasar el ratón ---------- */
+  @media (hover: hover) and (pointer: fine) {
+    .ic-cell .ic-tile { transition: transform .55s var(--pf-spring); }
+    .ic-cell:hover .ic-tile { transform: translate3d(0, -6px, 0) rotate(-8deg) scale(1.14); }
+    .rows > li { transition: transform .45s var(--pf-ease); }
+    .rows > li:hover { transform: translate3d(8px, 0, 0); }
+    .pf-parallax:hover > img { scale: 1.2; }
+    .pf-stacklist .ic { transition: transform .5s var(--pf-spring); }
+    .pf-stacklist li:hover .ic { transform: rotate(-10deg) scale(1.25); }
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+  /* en el móvil el hero no se queda fijo: la barra de acción depende de ver salir su botón */
+  .pf-stack main > section.hero { position: relative; transform: none; }
+  .pf-stack main > section.hero::after { display: none; }
+}
+
+@keyframes pf-wipe { from { clip-path: inset(100% 0 0 0 round var(--r-lg)); } to { clip-path: inset(0 round var(--r-lg)); } }
+@keyframes pf-rise { from { opacity: 0; translate: 0 80px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pf-pop { from { opacity: 0; scale: .7; translate: 0 20px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes pf-drift { from { translate: 0 0; scale: 1; } to { translate: 18% -14%; scale: 1.25; } }
+@keyframes pf-typing { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pf-bounce { to { translate: 0 -5px; opacity: .5; } }
+@keyframes pf-marquee { to { transform: translate3d(-100%, 0, 0); } }
+@keyframes pf-rotate {
+  0% { transform: translate3d(0, 110%, 0); opacity: 0; }
+  6%, 30% { transform: translate3d(0, 0, 0); opacity: 1; }
+  36%, 100% { transform: translate3d(0, -110%, 0); opacity: 0; }
+}
+
+/* enlace del menú de la sección en pantalla */
+.nav__link.is-current { color: var(--action); }
+
+/* móvil: tarjeta "Ahora" compacta para no tapar la cara */
+@media (max-width: 639px) {
+  .hero__media.portrait .ly-float { left: 12px; right: 12px; bottom: 12px; padding: 8px 12px; }
+  .hero__media.portrait .ly-float__row { display: none; }
+  .hero__media.portrait .ly-float__title { font-size: 14px; }
+}
+
+/* ---------- Selector de idioma ---------- */
+.pf-lang { display: flex; align-items: center; }
+.pf-lang a { display: grid; place-items: center; min-width: 44px; height: 44px; font-size: var(--t-small); color: var(--muted); text-decoration: none; }
+.pf-lang a[aria-current] { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+.pf-lang a:hover { color: var(--action); }
+@media (max-width: 1023px) {
+  /* con el menú cerrado, en el móvil queda visible solo el selector */
+  :root:has(> body > nav.actionbar) .nav:not(.is-open) .nav__actions { display: flex; margin-left: auto; }
+  .nav:not(.is-open) .nav__actions > .pf-lang { display: flex; }
+  :root:has(> body > nav.actionbar) .nav:not(.is-open) .nav__toggle { margin-left: 0; }
+  .nav.is-open .pf-lang { justify-content: center; }
+}
+@media (max-width: 639px) { .nav:not(.is-open) .nav__actions > .btn { display: none; } }
